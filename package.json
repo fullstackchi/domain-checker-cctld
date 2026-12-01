@@ -1,0 +1,20 @@
+{
+  "name": "domain",
+  "version": "1.0.0",
+  "description": "",
+  "main": "bot.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node bot.js",
+    "scan": "node app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
