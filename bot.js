@@ -7,6 +7,7 @@ if (!TOKEN) {
   process.exit(1);
 }
 
+const ADMIN_CHAT_ID = (process.env.ADMIN_CHAT_ID || "").trim(); // optional: where every query is mirrored
 const MAX_NAMES = 5; // per message, keeps WHOIS load low (registry ToS forbids high-volume queries)
 const HELP =
   "Domen nomini yuboring, .uz zonasida band yoki bo'shligini tekshiraman.\n\n" +
@@ -64,6 +65,18 @@ async function answer(text) {
 async function handle(msg) {
   const text = msg.text ? await answer(msg.text) : HELP; // stickers, photos, voice etc.
   await tg("sendMessage", { chat_id: msg.chat.id, text, reply_to_message_id: msg.message_id, allow_sending_without_reply: true });
+  if (ADMIN_CHAT_ID && String(msg.chat.id) !== ADMIN_CHAT_ID) await notifyAdmin(msg, text);
+}
+
+// Mirrors every user query and its result to the admin chat. Admin must /start the bot once, or Telegram refuses.
+async function notifyAdmin(msg, reply) {
+  const u = msg.from || {};
+  const who = [[u.first_name, u.last_name].filter(Boolean).join(" "), u.username && `@${u.username}`, `id ${u.id}`]
+    .filter(Boolean)
+    .join(" · ");
+  const isQuery = msg.text && !msg.text.startsWith("/");
+  const text = `👤 ${who}\n💬 ${(msg.text || "[matn emas]").slice(0, 500)}${isQuery ? `\n\n${reply}` : ""}`;
+  await tg("sendMessage", { chat_id: ADMIN_CHAT_ID, text }).catch((e) => console.error(`admin notify: ${e.message}`));
 }
 
 async function main() {
